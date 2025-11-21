@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { ConflictError, AuthenticationError, AuthorizationError } from '../utils/errors.js';
 
 const SALT_ROUNDS = 10;
 
@@ -16,10 +17,7 @@ export const registerUser = async (name, email, password, role = 'user') => {
   // Check if user already exists
   const existingUser = await User.findOne({ email: email.toLowerCase() });
   if (existingUser) {
-    const error = new Error('User with this email already exists');
-    error.statusCode = 409;
-    error.code = 'USER_EXISTS';
-    throw error;
+    throw new ConflictError('User with this email already exists');
   }
 
   // Hash password with bcrypt (10 rounds)
@@ -51,28 +49,19 @@ export const loginUser = async (email, password) => {
   const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
   
   if (!user) {
-    const error = new Error('Invalid credentials');
-    error.statusCode = 401;
-    error.code = 'INVALID_CREDENTIALS';
-    throw error;
+    throw new AuthenticationError('Invalid credentials');
   }
 
   // Check if account is active
   if (!user.isActive()) {
-    const error = new Error('Account is suspended or banned');
-    error.statusCode = 403;
-    error.code = 'ACCOUNT_SUSPENDED';
-    throw error;
+    throw new AuthorizationError('Account is suspended or banned');
   }
 
   // Compare password with hashed password
   const isPasswordValid = await bcrypt.compare(password, user.password);
   
   if (!isPasswordValid) {
-    const error = new Error('Invalid credentials');
-    error.statusCode = 401;
-    error.code = 'INVALID_CREDENTIALS';
-    throw error;
+    throw new AuthenticationError('Invalid credentials');
   }
 
   // Generate JWT token
@@ -120,15 +109,9 @@ export const validateToken = (token) => {
     return decoded;
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
-      const err = new Error('Token has expired');
-      err.statusCode = 401;
-      err.code = 'TOKEN_EXPIRED';
-      throw err;
+      throw new AuthenticationError('Token has expired');
     } else if (error.name === 'JsonWebTokenError') {
-      const err = new Error('Invalid token');
-      err.statusCode = 401;
-      err.code = 'INVALID_TOKEN';
-      throw err;
+      throw new AuthenticationError('Invalid token');
     }
     throw error;
   }

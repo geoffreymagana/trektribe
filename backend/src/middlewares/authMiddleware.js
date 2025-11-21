@@ -1,5 +1,6 @@
 import { validateToken } from '../services/authService.js';
 import User from '../models/User.js';
+import { AuthenticationError, AuthorizationError, NotFoundError } from '../utils/errors.js';
 
 /**
  * Middleware to authenticate user via JWT token
@@ -12,13 +13,7 @@ export const authenticate = async (req, res, next) => {
     const authHeader = req.headers.authorization;
     
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({
-        success: false,
-        error: {
-          code: 'NO_TOKEN',
-          message: 'No authentication token provided'
-        }
-      });
+      throw new AuthenticationError('No authentication token provided');
     }
 
     // Extract token
@@ -31,47 +26,19 @@ export const authenticate = async (req, res, next) => {
     const user = await User.findById(decoded.userId);
 
     if (!user) {
-      return res.status(401).json({
-        success: false,
-        error: {
-          code: 'USER_NOT_FOUND',
-          message: 'User not found'
-        }
-      });
+      throw new NotFoundError('User not found');
     }
 
     // Check if account is active
     if (!user.isActive()) {
-      return res.status(403).json({
-        success: false,
-        error: {
-          code: 'ACCOUNT_SUSPENDED',
-          message: 'Account is suspended or banned'
-        }
-      });
+      throw new AuthorizationError('Account is suspended or banned');
     }
 
     // Attach user to request object
     req.user = user;
     next();
   } catch (error) {
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({
-        success: false,
-        error: {
-          code: error.code,
-          message: error.message
-        }
-      });
-    }
-    
-    return res.status(401).json({
-      success: false,
-      error: {
-        code: 'AUTHENTICATION_FAILED',
-        message: 'Authentication failed'
-      }
-    });
+    next(error);
   }
 };
 
@@ -82,32 +49,24 @@ export const authenticate = async (req, res, next) => {
  */
 export const requireRole = (role) => {
   return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({
-        success: false,
-        error: {
-          code: 'NOT_AUTHENTICATED',
-          message: 'User not authenticated'
-        }
-      });
-    }
+    try {
+      if (!req.user) {
+        throw new AuthenticationError('User not authenticated');
+      }
 
-    // Admin has access to everything
-    if (req.user.role === 'admin') {
-      return next();
-    }
+      // Admin has access to everything
+      if (req.user.role === 'admin') {
+        return next();
+      }
 
-    if (req.user.role !== role) {
-      return res.status(403).json({
-        success: false,
-        error: {
-          code: 'INSUFFICIENT_PERMISSIONS',
-          message: `This action requires ${role} role`
-        }
-      });
-    }
+      if (req.user.role !== role) {
+        throw new AuthorizationError(`This action requires ${role} role`);
+      }
 
-    next();
+      next();
+    } catch (error) {
+      next(error);
+    }
   };
 };
 
@@ -118,32 +77,24 @@ export const requireRole = (role) => {
  */
 export const requireRoles = (roles) => {
   return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({
-        success: false,
-        error: {
-          code: 'NOT_AUTHENTICATED',
-          message: 'User not authenticated'
-        }
-      });
-    }
+    try {
+      if (!req.user) {
+        throw new AuthenticationError('User not authenticated');
+      }
 
-    // Admin has access to everything
-    if (req.user.role === 'admin') {
-      return next();
-    }
+      // Admin has access to everything
+      if (req.user.role === 'admin') {
+        return next();
+      }
 
-    if (!roles.includes(req.user.role)) {
-      return res.status(403).json({
-        success: false,
-        error: {
-          code: 'INSUFFICIENT_PERMISSIONS',
-          message: `This action requires one of the following roles: ${roles.join(', ')}`
-        }
-      });
-    }
+      if (!roles.includes(req.user.role)) {
+        throw new AuthorizationError(`This action requires one of the following roles: ${roles.join(', ')}`);
+      }
 
-    next();
+      next();
+    } catch (error) {
+      next(error);
+    }
   };
 };
 

@@ -1,5 +1,13 @@
-import { BrowserRouter as Router } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthProvider } from './context/AuthContext'
+import { ToastProvider } from './context/ToastContext'
+import ProtectedRoute from './components/ProtectedRoute'
+import LoginPage from './pages/public/LoginPage'
+import RegisterPage from './pages/public/RegisterPage'
+import Unauthorized from './pages/public/Unauthorized'
+import Dashboard from './pages/user/Dashboard'
+import ComponentShowcase from './pages/ComponentShowcase'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -14,18 +22,35 @@ const queryClient = new QueryClient({
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
-        <div className="min-h-screen bg-gray-50">
-          <div className="container mx-auto px-4 py-8">
-            <h1 className="text-4xl font-bold text-primary-600">
-              Welcome to TrekTribe
-            </h1>
-            <p className="mt-4 text-gray-600">
-              Your platform for discovering outdoor events is being built...
-            </p>
-          </div>
-        </div>
-      </Router>
+      <ToastProvider>
+        <AuthProvider>
+          <Router>
+            <Routes>
+              {/* Public routes */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/unauthorized" element={<Unauthorized />} />
+              <Route path="/showcase" element={<ComponentShowcase />} />
+              
+              {/* Protected routes */}
+              <Route
+                path="/dashboard"
+                element={
+                  <ProtectedRoute>
+                    <Dashboard />
+                  </ProtectedRoute>
+                }
+              />
+              
+              {/* Default redirect */}
+              <Route path="/" element={<Navigate to="/login" replace />} />
+              
+              {/* Catch all - redirect to login */}
+              <Route path="*" element={<Navigate to="/login" replace />} />
+            </Routes>
+          </Router>
+        </AuthProvider>
+      </ToastProvider>
     </QueryClientProvider>
   )
 }

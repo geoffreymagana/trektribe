@@ -2,6 +2,7 @@ import express from 'express';
 import { body } from 'express-validator';
 import { register, login, getCurrentUser } from '../controllers/authController.js';
 import { authenticate } from '../middlewares/authMiddleware.js';
+import { validate } from '../middlewares/validationMiddleware.js';
 import rateLimit from 'express-rate-limit';
 
 const router = express.Router();
@@ -66,14 +67,14 @@ const loginValidation = [
  * @desc    Register a new user
  * @access  Public
  */
-router.post('/register', authLimiter, registerValidation, register);
+router.post('/register', authLimiter, registerValidation, validate, register);
 
 /**
  * @route   POST /api/auth/login
  * @desc    Login user and get JWT token
  * @access  Public
  */
-router.post('/login', authLimiter, loginValidation, login);
+router.post('/login', authLimiter, loginValidation, validate, login);
 
 /**
  * @route   GET /api/auth/me

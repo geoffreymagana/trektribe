@@ -1,5 +1,4 @@
 import { registerUser, loginUser } from '../services/authService.js';
-import { validationResult } from 'express-validator';
 
 /**
  * Register a new user
@@ -7,19 +6,6 @@ import { validationResult } from 'express-validator';
  */
 export const register = async (req, res, next) => {
   try {
-    // Check for validation errors
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Invalid input data',
-          details: errors.array()
-        }
-      });
-    }
-
     const { name, email, password, role } = req.body;
 
     // Register user
@@ -43,19 +29,6 @@ export const register = async (req, res, next) => {
  */
 export const login = async (req, res, next) => {
   try {
-    // Check for validation errors
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Invalid input data',
-          details: errors.array()
-        }
-      });
-    }
-
     const { email, password } = req.body;
 
     // Login user
