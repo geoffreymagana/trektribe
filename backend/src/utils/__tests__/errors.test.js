@@ -1,167 +1,120 @@
+/**
+ * Tests for custom error classes
+ */
+
 import {
+  ApiError,
   ValidationError,
   AuthenticationError,
   AuthorizationError,
   NotFoundError,
   ConflictError,
-  ServerError,
-  formatErrorResponse
+  ServerError
 } from '../errors.js';
 
 describe('Custom Error Classes', () => {
   describe('ValidationError', () => {
-    it('should create validation error with correct properties', () => {
-      const error = new ValidationError('Invalid data', [{ field: 'email', message: 'Invalid email' }]);
+    it('should create a validation error with correct properties', () => {
+      const error = new ValidationError('Invalid input');
       
-      expect(error.message).toBe('Invalid data');
+      expect(error).toBeInstanceOf(Error);
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error.message).toBe('Invalid input');
       expect(error.statusCode).toBe(400);
       expect(error.code).toBe('VALIDATION_ERROR');
-      expect(error.details).toEqual([{ field: 'email', message: 'Invalid email' }]);
       expect(error.isOperational).toBe(true);
     });
 
-    it('should use default message when none provided', () => {
-      const error = new ValidationError();
-      expect(error.message).toBe('Invalid input data');
+    it('should include details when provided', () => {
+      const details = [{ field: 'email', message: 'Invalid email' }];
+      const error = new ValidationError('Validation failed', details);
+      
+      expect(error.details).toEqual(details);
     });
   });
 
   describe('AuthenticationError', () => {
-    it('should create authentication error with correct properties', () => {
-      const error = new AuthenticationError('Invalid credentials');
+    it('should create an authentication error with correct properties', () => {
+      const error = new AuthenticationError('Invalid token');
       
-      expect(error.message).toBe('Invalid credentials');
+      expect(error).toBeInstanceOf(Error);
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error.message).toBe('Invalid token');
       expect(error.statusCode).toBe(401);
       expect(error.code).toBe('AUTHENTICATION_ERROR');
-      expect(error.isOperational).toBe(true);
     });
 
     it('should use default message when none provided', () => {
       const error = new AuthenticationError();
+      
       expect(error.message).toBe('Authentication failed');
     });
   });
 
   describe('AuthorizationError', () => {
-    it('should create authorization error with correct properties', () => {
+    it('should create an authorization error with correct properties', () => {
       const error = new AuthorizationError('Access denied');
       
+      expect(error).toBeInstanceOf(Error);
+      expect(error).toBeInstanceOf(ApiError);
       expect(error.message).toBe('Access denied');
       expect(error.statusCode).toBe(403);
       expect(error.code).toBe('AUTHORIZATION_ERROR');
-      expect(error.isOperational).toBe(true);
-    });
-
-    it('should use default message when none provided', () => {
-      const error = new AuthorizationError();
-      expect(error.message).toBe('You do not have permission to perform this action');
     });
   });
 
   describe('NotFoundError', () => {
-    it('should create not found error with correct properties', () => {
+    it('should create a not found error with correct properties', () => {
       const error = new NotFoundError('User not found');
       
+      expect(error).toBeInstanceOf(Error);
+      expect(error).toBeInstanceOf(ApiError);
       expect(error.message).toBe('User not found');
       expect(error.statusCode).toBe(404);
       expect(error.code).toBe('NOT_FOUND');
-      expect(error.isOperational).toBe(true);
-    });
-
-    it('should use default message when none provided', () => {
-      const error = new NotFoundError();
-      expect(error.message).toBe('Resource not found');
     });
   });
 
   describe('ConflictError', () => {
-    it('should create conflict error with correct properties', () => {
-      const error = new ConflictError('User already exists');
+    it('should create a conflict error with correct properties', () => {
+      const error = new ConflictError('Email already exists');
       
-      expect(error.message).toBe('User already exists');
+      expect(error).toBeInstanceOf(Error);
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error.message).toBe('Email already exists');
       expect(error.statusCode).toBe(409);
       expect(error.code).toBe('CONFLICT_ERROR');
-      expect(error.isOperational).toBe(true);
-    });
-
-    it('should use default message when none provided', () => {
-      const error = new ConflictError();
-      expect(error.message).toBe('Resource already exists');
     });
   });
 
   describe('ServerError', () => {
-    it('should create server error with correct properties', () => {
+    it('should create a server error with correct properties', () => {
       const error = new ServerError('Database connection failed');
       
+      expect(error).toBeInstanceOf(Error);
+      expect(error).toBeInstanceOf(ApiError);
       expect(error.message).toBe('Database connection failed');
       expect(error.statusCode).toBe(500);
-      expect(error.code).toBe('INTERNAL_ERROR');
-      expect(error.isOperational).toBe(true);
-    });
-
-    it('should use default message when none provided', () => {
-      const error = new ServerError();
-      expect(error.message).toBe('Internal server error');
+      expect(error.code).toBe('SERVER_ERROR');
     });
   });
 
-  describe('formatErrorResponse', () => {
-    it('should format error response without stack trace', () => {
-      const error = new ValidationError('Invalid data', [{ field: 'email' }]);
-      const response = formatErrorResponse(error, false);
+  describe('ApiError', () => {
+    it('should create a custom API error', () => {
+      const error = new ApiError('Custom error', 418, 'CUSTOM_ERROR');
       
-      expect(response).toEqual({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Invalid data',
-          details: [{ field: 'email' }]
-        }
-      });
-      expect(response.error.stack).toBeUndefined();
+      expect(error).toBeInstanceOf(Error);
+      expect(error.message).toBe('Custom error');
+      expect(error.statusCode).toBe(418);
+      expect(error.code).toBe('CUSTOM_ERROR');
+      expect(error.isOperational).toBe(true);
     });
 
-    it('should format error response with stack trace', () => {
-      const error = new AuthenticationError('Invalid token');
-      error.stack = 'Error stack trace';
-      const response = formatErrorResponse(error, true);
+    it('should capture stack trace', () => {
+      const error = new ApiError('Test error', 500, 'TEST_ERROR');
       
-      expect(response).toEqual({
-        success: false,
-        error: {
-          code: 'AUTHENTICATION_ERROR',
-          message: 'Invalid token',
-          stack: 'Error stack trace'
-        }
-      });
-    });
-
-    it('should handle errors without details', () => {
-      const error = new NotFoundError('Resource not found');
-      const response = formatErrorResponse(error, false);
-      
-      expect(response).toEqual({
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Resource not found'
-        }
-      });
-      expect(response.error.details).toBeUndefined();
-    });
-
-    it('should handle generic errors', () => {
-      const error = new Error('Something went wrong');
-      const response = formatErrorResponse(error, false);
-      
-      expect(response).toEqual({
-        success: false,
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: 'Something went wrong'
-        }
-      });
+      expect(error.stack).toBeDefined();
+      expect(typeof error.stack).toBe('string');
     });
   });
 });

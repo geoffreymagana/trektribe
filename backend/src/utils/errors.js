@@ -4,9 +4,9 @@
  */
 
 /**
- * Base Application Error
+ * Base API Error class
  */
-class AppError extends Error {
+class ApiError extends Error {
   constructor(message, statusCode, code) {
     super(message);
     this.statusCode = statusCode;
@@ -18,10 +18,10 @@ class AppError extends Error {
 
 /**
  * Validation Error - 400 Bad Request
- * Used when input data fails validation
+ * Used when input validation fails
  */
-export class ValidationError extends AppError {
-  constructor(message = 'Invalid input data', details = null) {
+class ValidationError extends ApiError {
+  constructor(message = 'Validation failed', details = null) {
     super(message, 400, 'VALIDATION_ERROR');
     this.details = details;
   }
@@ -29,9 +29,9 @@ export class ValidationError extends AppError {
 
 /**
  * Authentication Error - 401 Unauthorized
- * Used when authentication fails or credentials are invalid
+ * Used when authentication fails or token is invalid
  */
-export class AuthenticationError extends AppError {
+class AuthenticationError extends ApiError {
   constructor(message = 'Authentication failed') {
     super(message, 401, 'AUTHENTICATION_ERROR');
   }
@@ -39,19 +39,19 @@ export class AuthenticationError extends AppError {
 
 /**
  * Authorization Error - 403 Forbidden
- * Used when user lacks permission to access a resource
+ * Used when user lacks permission to access resource
  */
-export class AuthorizationError extends AppError {
-  constructor(message = 'You do not have permission to perform this action') {
+class AuthorizationError extends ApiError {
+  constructor(message = 'Access denied') {
     super(message, 403, 'AUTHORIZATION_ERROR');
   }
 }
 
 /**
  * Not Found Error - 404 Not Found
- * Used when a requested resource does not exist
+ * Used when requested resource doesn't exist
  */
-export class NotFoundError extends AppError {
+class NotFoundError extends ApiError {
   constructor(message = 'Resource not found') {
     super(message, 404, 'NOT_FOUND');
   }
@@ -59,9 +59,9 @@ export class NotFoundError extends AppError {
 
 /**
  * Conflict Error - 409 Conflict
- * Used when a resource already exists or there's a conflict
+ * Used when resource already exists (e.g., duplicate email)
  */
-export class ConflictError extends AppError {
+class ConflictError extends ApiError {
   constructor(message = 'Resource already exists') {
     super(message, 409, 'CONFLICT_ERROR');
   }
@@ -71,38 +71,18 @@ export class ConflictError extends AppError {
  * Server Error - 500 Internal Server Error
  * Used for unexpected server errors
  */
-export class ServerError extends AppError {
+class ServerError extends ApiError {
   constructor(message = 'Internal server error') {
-    super(message, 500, 'INTERNAL_ERROR');
+    super(message, 500, 'SERVER_ERROR');
   }
 }
 
-/**
- * Helper function to create error response object
- * @param {Error} error - Error object
- * @param {boolean} includeStack - Whether to include stack trace
- * @returns {Object} Formatted error response
- */
-export const formatErrorResponse = (error, includeStack = false) => {
-  const response = {
-    success: false,
-    error: {
-      code: error.code || 'INTERNAL_ERROR',
-      message: error.message || 'An unexpected error occurred'
-    }
-  };
-
-  // Add details if available (for validation errors)
-  if (error.details) {
-    response.error.details = error.details;
-  }
-
-  // Add stack trace in development mode
-  if (includeStack && error.stack) {
-    response.error.stack = error.stack;
-  }
-
-  return response;
+export {
+  ApiError,
+  ValidationError,
+  AuthenticationError,
+  AuthorizationError,
+  NotFoundError,
+  ConflictError,
+  ServerError
 };
-
-export default AppError;

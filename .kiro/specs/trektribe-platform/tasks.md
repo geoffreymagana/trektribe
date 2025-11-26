@@ -1,55 +1,29 @@
 # Implementation Plan
 
 - [x] 1. Initialize project structure and dependencies
-
-
-
   - Create backend folder with Express.js boilerplate and folder structure (config, models, controllers, services, routes, middlewares, utils)
   - Create frontend folder with Vite + React + Tailwind CSS setup
   - Install backend dependencies: express, mongoose, jsonwebtoken, bcrypt, dotenv, cors, helmet, express-validator
   - Install frontend dependencies: react-router-dom, axios, @tanstack/react-query, tailwindcss
   - Configure environment variables for MongoDB connection, JWT secret, and API URLs
-
-
   - _Requirements: 1.1, 1.2, 1.3_
 
-
-
 - [x] 2. Implement database models and schemas
-
-
-
-
   - [x] 2.1 Create User model with Mongoose schema
-
     - Define User schema with name, email, password, role, preferences, savedEvents, attendingHistory fields
-
-
     - Add email uniqueness constraint and role enum validation
     - Create indexes on email and role fields
     - _Requirements: 1.1, 1.3, 5.1_
-
   
-
-
   - [x] 2.2 Create Event model with Mongoose schema
-
-
-
-
     - Define Event schema with all required fields (title, organizer, coordinates, theme, difficulty, etc.)
     - Add geospatial 2dsphere index on coordinates field
     - Create compound indexes on eventType, difficulty, theme, verified, and eventDate
     - Add enum validation for eventType and difficulty fields
-
-
     - _Requirements: 2.1, 2.3, 4.1, 4.2_
 
 - [x] 3. Build authentication service and middleware
-
   - [x] 3.1 Implement authentication service methods
-
-
     - Write registerUser function with bcrypt password hashing (10 rounds)
     - Write loginUser function with password comparison and JWT generation
     - Implement JWT token generation with 24-hour expiration
@@ -69,13 +43,8 @@
     - Add express-validator rules for email and password validation
     - _Requirements: 1.1, 1.2, 1.5_
 
-- [-] 4. Implement event service and CRUD operations
-
-
+- [x] 4. Implement event service and CRUD operations
   - [x] 4.1 Create event service methods
-
-
-
     - Write createEvent function with ownership assignment
     - Write getEvents function with filter support (type, distance, difficulty, theme, snacks)
     - Implement getEventById for single event retrieval
@@ -84,10 +53,7 @@
     - Implement getEventsByDistance using MongoDB geospatial queries
     - _Requirements: 2.1, 2.2, 2.3, 4.1, 4.4_
   
-
   - [x] 4.2 Build event routes with authorization
-
-
     - Create POST /api/events endpoint (corporate/admin only)
     - Create GET /api/events endpoint with query parameter filtering
     - Create GET /api/events/:id endpoint for event details
@@ -98,13 +64,6 @@
     - _Requirements: 2.1, 2.4, 4.1, 4.2, 4.4, 8.1_
   
   - [x] 4.3 Write unit tests for event service
-
-
-
-
-
-
-
     - Test createEvent with valid and invalid data
     - Test getEvents with various filter combinations
     - Test geolocation filtering accuracy
@@ -112,14 +71,7 @@
     - _Requirements: 2.1, 4.1, 4.4_
 
 - [x] 5. Build AI search service and endpoint
-
-
-
-
-
   - [x] 5.1 Implement AI query parser
-
-
     - Write parseQuery function to extract keywords from natural language
     - Implement extractEventType to identify hike, marathon, bike-ride, mountain-climb keywords
     - Implement extractTheme to detect GBV, environmental, charity, community keywords
@@ -128,8 +80,6 @@
     - _Requirements: 3.1, 3.2, 3.3, 3.4_
   
   - [x] 5.2 Create AI search route
-
-
     - Create POST /api/ai/search endpoint accepting natural language query
     - Integrate parseQuery with event service getEvents method
     - Return formatted search results with metadata
@@ -137,10 +87,6 @@
     - _Requirements: 3.1, 3.5_
   
   - [x] 5.3 Test AI search parsing accuracy
-
-
-
-
     - Test query: "short hike with snacks" → {eventType: 'hike', snacksAvailable: true}
     - Test query: "marathon for GBV cause" → {eventType: 'marathon', theme: 'GBV'}
     - Test query: "easy bike ride with food" → {eventType: 'bike-ride', difficulty: 'easy', snacksAvailable: true}
@@ -148,13 +94,7 @@
     - _Requirements: 3.2, 3.3, 3.4_
 
 - [x] 6. Implement user service and personalization
-
-
-
-
   - [x] 6.1 Create user service methods
-
-
     - Write getUserProfile function to retrieve user data with populated savedEvents
     - Write updatePreferences function to store user event preferences
     - Implement saveEvent to add event to savedEvents array
@@ -163,8 +103,6 @@
     - _Requirements: 5.1, 5.3, 2.5_
   
   - [x] 6.2 Build user routes
-
-
     - Create GET /api/users/profile endpoint with authentication
     - Create PUT /api/users/profile endpoint for profile updates
     - Create PUT /api/users/preferences endpoint for preference updates
@@ -174,8 +112,6 @@
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
   
   - [x] 6.3 Implement recommendation logic
-
-
     - Write getRecommendations function using user preferences and attendance history
     - Query events matching user's preferred eventTypes, difficulty, and themes
     - Sort recommendations by relevance score
@@ -183,13 +119,7 @@
     - _Requirements: 5.2, 5.5_
 
 - [x] 7. Build admin service and moderation features
-
-
-
-
   - [x] 7.1 Create admin service methods
-
-
     - Write getAllUsers function with role and status filtering
     - Implement suspendUser to update user account status
     - Write approveEvent to set verified field to true
@@ -198,8 +128,6 @@
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
   
   - [x] 7.2 Build admin routes with authorization
-
-
     - Create GET /api/admin/users endpoint (admin only)
     - Create PATCH /api/admin/users/:id/suspend endpoint (admin only)
     - Create GET /api/admin/events endpoint (admin only)
@@ -209,23 +137,12 @@
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
 - [x] 8. Implement corporate portal features
-
-
-
-
-
-
-
   - [x] 8.1 Create corporate service methods
-
-
     - Write getCorporateEvents to retrieve events created by corporate user
     - Implement getEventAnalytics to calculate registration count, views, and reach
     - Write updatePaymentDetails for event payment integration
     - _Requirements: 4.5, 7.2, 7.4, 7.5_
   
-
-
   - [x] 8.2 Build corporate routes
     - Create GET /api/corporate/events endpoint (corporate only)
     - Create GET /api/corporate/events/:id/analytics endpoint (corporate only)
@@ -248,37 +165,30 @@
   - _Requirements: 1.1, 1.2, 3.5_
 
 - [x] 11. Build frontend authentication context and hooks
-
-
-
-
   - [x] 11.1 Create auth context and provider
-
-
     - Write AuthContext with user state and authentication methods
     - Implement login, logout, and register functions calling backend API
     - Store JWT token in localStorage
     - Add axios interceptor to attach token to requests
     - _Requirements: 1.1, 1.2_
-
   
   - [x] 11.2 Create protected route component
-
     - Write ProtectedRoute component checking authentication status
     - Redirect unauthenticated users to login page
     - Implement role-based route protection
     - _Requirements: 1.3_
   
   - [x] 11.3 Build authentication pages
-
-
     - Create LoginPage with email/password form
     - Create RegisterPage with name, email, password, role selection
     - Add form validation and error display
     - Redirect to dashboard after successful authentication
     - _Requirements: 1.1, 1.2, 1.5_
 
-- [ ] 12. Build public pages and event discovery UI
+- [-] 12. Build public pages and event discovery UI
+
+
+
   - [ ] 12.1 Create home page with hero section
     - Build HomePage component with hero banner
     - Add search box input for AI search
@@ -308,10 +218,10 @@
     - _Requirements: 3.1, 3.5, 8.2_
 
 - [ ] 13. Build user dashboard and personalization features
-  - [ ] 13.1 Create user dashboard layout
-    - Build Dashboard component with sections for saved, attending, and recommended events
-    - Display user profile summary
-    - Add navigation to profile settings
+  - [ ] 13.1 Enhance user dashboard layout
+    - Expand Dashboard component with sections for saved, attending, and recommended events
+    - Display user profile summary with avatar
+    - Add navigation to profile settings and preferences
     - _Requirements: 5.4_
   
   - [ ] 13.2 Implement recommendations section
@@ -381,27 +291,40 @@
   - _Requirements: 2.1, 3.1, 5.1_
 
 - [x] 17. Add responsive design and styling
-
-
-
-
-
   - Configure Tailwind CSS with custom theme colors
   - Implement responsive layouts for mobile, tablet, and desktop
-  - Create reusable UI components (Button, Card, Input, Select, Modal)
+  - Create reusable UI components (Button, Card, Input, Select, Modal, Badge, Skeleton)
   - Add loading skeletons for async content
   - Implement toast notifications for user feedback
   - _Requirements: 8.1, 8.2_
 
 - [ ] 18. Configure routing and navigation
-  - Set up React Router with route definitions
-  - Create layout components (PublicLayout, AuthenticatedLayout, AdminLayout)
-  - Implement navigation menu with role-based visibility
-  - Add breadcrumbs for nested pages
-  - Configure 404 page for invalid routes
-  - _Requirements: 8.1, 8.4_
+  - [x] 18.1 Set up comprehensive routing
+    - Expand React Router with all route definitions (home, events, event detail, user dashboard, corporate portal, admin console)
+    - Add routes for organizations, bookings, and reviews
+    - Configure 404 page for invalid routes
+    - _Requirements: 8.1, 8.4_
+  
+  - [x] 18.2 Create layout components
+    - Build PublicLayout with header and footer
+    - Create AuthenticatedLayout with navigation sidebar
+    - Build AdminLayout with admin-specific navigation
+    - Implement CorporateLayout for corporate users
+    - _Requirements: 8.1, 8.4_
+  
+  - [x] 18.3 Implement navigation menu
 
-- [ ] 19. Write frontend component tests
+
+    - Create responsive navigation menu with role-based visibility
+    - Add breadcrumbs for nested pages
+    - Implement mobile menu with hamburger icon
+    - _Requirements: 8.1, 8.4_
+
+- [-] 19. Write frontend component tests
+
+
+
+
   - Test authentication flow (login, register, logout)
   - Test event filtering and search functionality
   - Test save/unsave event actions
@@ -449,7 +372,7 @@
     - Create GET /api/organizations endpoint for listing
     - Create GET /api/organizations/:id endpoint for details
     - Create PUT /api/organizations/:id endpoint with owner check
-    - Create DELETE /api/organizations/:id endpoint with owner/admin check
+    - CREATE DELETE /api/organizations/:id endpoint with owner/admin check
     - Create POST /api/organizations/:id/members endpoint for adding members
     - Create DELETE /api/organizations/:id/members/:userId endpoint
     - Create POST /api/organizations/:id/follow endpoint
@@ -465,20 +388,13 @@
     - _Requirements: 9.1, 9.3, 9.4_
 
 - [x] 23. Update User and Event models for Organizations
-
-
-
-
   - [x] 23.1 Update User model with organization reference
-
     - Add organization field (ObjectId ref to Organization)
     - Add avatarUrl field for profile pictures
     - Update indexes to include organization field
     - _Requirements: 9.2_
   
-
   - [x] 23.2 Update Event model for polymorphic organizers
-
     - Add organizerType field (enum: User, Organization)
     - Update organizer field to use refPath for polymorphic reference
     - Add isPromoted field for featured events
@@ -553,7 +469,7 @@
     - Create GET /api/reviews/event/:eventId endpoint with pagination
     - Create GET /api/reviews/user/:userId endpoint
     - Create PUT /api/reviews/:id endpoint (author only)
-    - Create DELETE /api/reviews/:id endpoint (author/admin)
+    - CREATE DELETE /api/reviews/:id endpoint (author/admin)
     - Add validation for rating (1-5) and comment length
     - _Requirements: 11.1, 11.2, 11.3_
   

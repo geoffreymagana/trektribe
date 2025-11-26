@@ -1,5 +1,4 @@
 import express from 'express';
-import { body } from 'express-validator';
 import {
   getUsers,
   suspendUser,
@@ -9,30 +8,13 @@ import {
   getAnalytics
 } from '../controllers/adminController.js';
 import { authenticate, requireRole } from '../middlewares/authMiddleware.js';
+import { adminValidation } from '../middlewares/validator.js';
 
 const router = express.Router();
 
 // All admin routes require authentication and admin role
 router.use(authenticate);
 router.use(requireRole('admin'));
-
-// Validation rules for suspend user
-const suspendUserValidation = [
-  body('reason')
-    .optional()
-    .trim()
-    .isLength({ max: 500 })
-    .withMessage('Reason cannot exceed 500 characters')
-];
-
-// Validation rules for remove event
-const removeEventValidation = [
-  body('reason')
-    .optional()
-    .trim()
-    .isLength({ max: 500 })
-    .withMessage('Reason cannot exceed 500 characters')
-];
 
 /**
  * @route   GET /api/admin/users
@@ -51,7 +33,7 @@ router.get('/users', getUsers);
  * @access  Private (Admin only)
  * @body    reason - Reason for suspension (optional)
  */
-router.patch('/users/:id/suspend', suspendUserValidation, suspendUser);
+router.patch('/users/:id/suspend', adminValidation.suspendUser, suspendUser);
 
 /**
  * @route   GET /api/admin/events
@@ -69,7 +51,7 @@ router.get('/events', getEvents);
  * @desc    Approve an event (set verified to true)
  * @access  Private (Admin only)
  */
-router.patch('/events/:id/approve', approveEvent);
+router.patch('/events/:id/approve', adminValidation.approveEvent, approveEvent);
 
 /**
  * @route   DELETE /api/admin/events/:id
@@ -77,7 +59,7 @@ router.patch('/events/:id/approve', approveEvent);
  * @access  Private (Admin only)
  * @body    reason - Reason for removal (optional)
  */
-router.delete('/events/:id', removeEventValidation, removeEvent);
+router.delete('/events/:id', adminValidation.approveEvent, removeEvent);
 
 /**
  * @route   GET /api/admin/analytics

@@ -52,7 +52,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/corporate', corporateRoutes);
 
 // Import error handling middleware
-import { errorHandler, notFoundHandler } from './middlewares/errorMiddleware.js';
+import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 
 // 404 handler for undefined routes
 app.use(notFoundHandler);
